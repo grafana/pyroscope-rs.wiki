@@ -1,16 +1,16 @@
-## pyroscope-rs technical details
+## Introduction
 
-pyroscope-rs can be described as a general purpose profiler ingestion/forwarding application. Though, at the moment, pyroscope-rs is closely tailored to work with a Pyroscope server; and has limited language support (rust, ruby and python).
+pyroscope-rs can be described as a general purpose ingestion/forwarding application for profiling data. Though, at the moment, pyroscope-rs is closely tailored to work with a [Pyroscope server](https://github.com/pyroscope-io/pyroscope); and has limited language support (rust, ruby and python).
 
 ### Components
 
 #### Timer [/timer](https://github.com/pyroscope-io/pyroscope-rs/tree/main/src/timer)
 
-The timer thread sends a TimerSignal at regular intervals (each 10th of a second; so 1660034510..1660034520..1660034530...). The timer thread can be interrupted by sending a `TimerSignal::Terminate` signal to the thread loop.
+The timer thread sends a TimerSignal at regular intervals (each 10th of a second; so 1660034510..1660034520..1660034530...). The timer thread can be interrupted by sending a `TimerSignal::Terminate` signal to the thread loop. The timer can be compared to the JFR scheduler.
 
 #### Back-end [/backend](https://github.com/pyroscope-io/pyroscope-rs/blob/66b592b83ca245ed041c2160fada4595fcdf4a4d/src/backend/backend.rs#L35)
 
-Profiling operations should be managed through the Back-end object. The Back-end object provides an abstraction over what the main library expects. The internal profiler implementation is irrelevant; however, the Back-end should expose a few functions so that the library can operate it and retrieve data accordingly.
+Profiling operations should be managed through the Back-end object. The Back-end object provides an abstraction over what the main library expects in terms of data. The internal profiler implementation is irrelevant; however, the Back-end should expose a few functions so that the library can operate it and retrieve data accordingly.
 
 When designing a back-end, it's important to think about these particular functions:
 
@@ -20,7 +20,7 @@ When designing a back-end, it's important to think about these particular functi
 
 #### Session Manager [/session.rs](https://github.com/pyroscope-io/pyroscope-rs/blob/main/src/session.rs)
 
-The session manager thread receives `Session` objects and manage their forwarding to the Pyroscope Server endpoint.
+The session manager thread receives `Session` objects and manage their forwarding to the Pyroscope Server endpoint. This is analogous to the JFR Exporter.
 
 #### Main Library [/pyroscope.rs](https://github.com/pyroscope-io/pyroscope-rs/blob/main/src/pyroscope.rs)
 
